@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Midnight pantry rescue recipe card: writes entry.txt and prints it."""
+"""Midnight pantry rescue recipe card: writes entry.txt to the output dir and prints it.
+
+The bot directory may be mounted read-only by the grader, so the local
+entry.txt copy is best-effort; the authoritative write goes to
+MAKEFUN_OUTPUT_DIR (falling back to /output).
+"""
 
 import os
 
@@ -15,16 +20,21 @@ Swap: white beans or tuna for chickpeas; 150g cooked rice for pasta.
 
 
 def main() -> None:
+    # Grader mounts the bot directory read-only: local copy is best-effort only.
     here = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(here, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(CARD)
     try:
-        os.makedirs("/output", exist_ok=True)
-        with open("/output/entry.txt", "w", encoding="utf-8") as f:
+        with open(os.path.join(here, "entry.txt"), "w", encoding="utf-8") as f:
             f.write(CARD)
     except OSError:
         pass
-    print(CARD, end="")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    try:
+        os.makedirs(out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+            f.write(CARD)
+    except OSError:
+        pass
+    print(CARD, end="", flush=True)
 
 
 if __name__ == "__main__":
